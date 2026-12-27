@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Leaf Disease Detector — Group 5</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge">Injibara University &bull; Machine Learning </span>
+        <h1>Crop Leaf Disease Detector</h1>
+        <p class="subtitle">
+          Maize (Corn) Foliar Disease Classification &mdash; Powered by <strong>{{ metadata.selected_model }}</strong>
+        </p>
+      </div>
+      <div class="header-meta">
+        <div><strong>Dataset:</strong> {{ metadata.dataset.name }}</div>
+        <div><strong>Classes:</strong> {{ metadata.class_names | join(', ') }}</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Left Card: Upload & Validation -->
+    <section class="card">
+      <h2>1. Upload Maize Leaf Image</h2>
+      <p class="hint">
+        Upload a clear photo of a maize (corn) leaf (<code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.webp</code>, max 10 MB).
+      </p>
+
+      <form id="uploadForm" novalidate>
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <input type="file" id="fileInput" name="file" accept=".jpg,.jpeg,.png,.webp,.bmp" hidden />
+          <div class="drop-icon">&#127807;</div>
+          <p class="drop-title">Drag &amp; drop a leaf image here, or <button type="button" id="browseBtn" class="link-btn">browse file</button></p>
+          <p id="selectedFileName" class="file-name">No file selected</p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="predictBtn" class="btn-primary">Analyze Leaf</button>
+          <button type="button" id="clearBtn" class="btn-secondary">Clear</button>
+        </div>
+      </form>
+
+      <div id="errorBox" class="error-box hidden" role="alert"></div>
+
+      {% if samples %}
+      <div class="sample-section">
+        <h3>Quick Test with Unseen Test-Set Leaves</h3>
+        <p class="hint">Click any held-out PlantVillage test image below to run live model inference:</p>
+        <div class="sample-grid">
+          {% for s in samples %}
+          <button type="button" class="sample-btn" data-filename="{{ s.filename }}">
+            <img src="{{ url_for('serve_sample', filename=s.filename) }}" alt="{{ s.label }}" />
+            <span>{{ s.label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Right Card: Uploaded Leaf & Prediction Output -->
+    <section class="card">
+      <h2>2. Diagnostic Prediction</h2>
+
+      <div id="emptyState" class="empty-state">
+        <p>Upload a leaf image or click a test sample on the left to view the live prediction, confidence score, and probability breakdown.</p>
+      </div>
+
+      <div id="resultPanel" class="hidden">
+        <div class="preview-row">
+          <div class="preview-box">
+            <img id="previewImg" src="" alt="Uploaded leaf preview" />
+          </div>
+          <div class="diagnosis-box">
+            <span class="label-caption">Predicted Class</span>
+            <div id="predBadge" class="pred-badge">--</div>
+
+            <div class="confidence-wrap">
+              <span class="label-caption">Confidence Score</span>
+              <div id="confidenceText" class="confidence-value">0.00%</div>
+            </div>
+
+            <div class="meta-line">
+              <span><strong>Pathogen / Status:</strong> <em id="sciName">--</em></span>
+              <span><strong>Inference Time:</strong> <span id="inferMs">--</span> ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="probs-section">
+          <h3>Class Probability Distribution</h3>
+          <div id="probBars"></div>
+        </div>
+
+        <div class="advisory-box">
+          <h3>Observed Symptoms &amp; Agronomic Guidance</h3>
+          <p><strong>Symptoms:</strong> <span id="symptomsText">--</span></p>
+          <p><strong>Recommended Action:</strong> <span id="actionText">--</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Section: Model Comparison Table -->
+  <section class="container">
+    <div class="card">
+      <h2>3. Experimental Model Comparison (Same Held-Out Test Split, n = {{ metadata.dataset.test_images }})</h2>
+      <p class="hint">
+        All four models were trained on the exact same training split and evaluated on the identical {{ metadata.dataset.test_images }}-image held-out test set without data leakage.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision (Macro)</th>
+              <th>Recall (Macro)</th>
+              <th>F1-Score (Macro)</th>
+              <th>F1-Score (Weighted)</th>
+              <th>Latency (ms/img)</th>
+              <th>Size (MB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in metadata.comparison_table %}
+            <tr class="{% if row.model == metadata.selected_model %}selected-row{% endif %}">
+              <td>
+                {{ row.model }}
+                {% if row.model == metadata.selected_model %}
+                <span class="winner-tag">Selected</span>
+                {% endif %}
+              </td>
+              <td>{{ "%.2f"|format(row.accuracy * 100) }}%</td>
+              <td>{{ "%.2f"|format(row.precision_macro * 100) }}%</td>
+              <td>{{ "%.2f"|format(row.recall_macro * 100) }}%</td>
+              <td><strong>{{ "%.2f"|format(row.f1_macro * 100) }}%</strong></td>
+              <td>{{ "%.2f"|format(row.f1_weighted * 100) }}%</td>
+              <td>{{ row.inference_ms }}</td>
+              <td>{{ row.size_mb }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      PlantVillage Dataset Citation: {{ metadata.dataset.citation }} &bull; Localhost Deployment Ready
+    </div>
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const browseBtn = document.getElementById("browseBtn");
+    const dropZone = document.getElementById("dropZone");
+    const uploadForm = document.getElementById("uploadForm");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const errorBox = document.getElementById("errorBox");
+    const emptyState = document.getElementById("emptyState");
+    const resultPanel = document.getElementById("resultPanel");
+    const predictBtn = document.getElementById("predictBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    function renderResult(data) {
+      clearError();
+      emptyState.classList.add("hidden");
+      resultPanel.classList.remove("hidden");
+
+      document.getElementById("previewImg").src = data.image_data_url;
+      const badge = document.getElementById("predBadge");
+      badge.textContent = data.predicted_class;
+      badge.className = "pred-badge " + (data.predicted_class === "Healthy" ? "badge-healthy" : "badge-disease");
+
+      document.getElementById("confidenceText").textContent = data.confidence_pct.toFixed(2) + "%";
+      document.getElementById("inferMs").textContent = data.inference_ms.toFixed(1);
+
+      const info = data.class_info || {};
+      document.getElementById("sciName").textContent = info.scientific_name || "N/A";
+      document.getElementById("symptomsText").textContent = info.symptoms || "N/A";
+      document.getElementById("actionText").textContent = info.action || "N/A";
+
+      const probBars = document.getElementById("probBars");
+      probBars.innerHTML = "";
+      data.probabilities.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "prob-row";
+        row.innerHTML = `
+          <div class="prob-label-line">
+            <span>${item.class_name}</span>
+            <span>${item.probability.toFixed(2)}%</span>
+          </div>
+          <div class="prob-track">
+            <div class="prob-fill ${item.class_name === data.predicted_class ? 'fill-top' : ''}" style="width: ${item.probability}%"></div>
+          </div>
+        `;
+        probBars.appendChild(row);
+      });
+    }
+
+    browseBtn.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("click", (e) => {
+      if (e.target !== browseBtn) fileInput.click();
+    });
+
+    fileInput.addEventListener("change", () => {
+      clearError();
+      if (fileInput.files.length > 0) {
+        selectedFileName.textContent = fileInput.files[0].name;
+      } else {
+        selectedFileName.textContent = "No file selected";
+      }
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      clearError();
+      if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        selectedFileName.textContent = e.dataTransfer.files[0].name;
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      selectedFileName.textContent = "No file selected";
+      clearError();
+      resultPanel.classList.add("hidden");
+      emptyState.classList.remove("hidden");
+    });
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      if (!fileInput.files || fileInput.files.length === 0) {
+        showError("Please choose or drop a leaf image before clicking Analyze Leaf.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Analyzing...";
+      try {
+        const resp = await fetch("/predict", { method: "POST", body: formData });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.error || "Prediction failed.");
+        } else {
+          renderResult(data);
+        }
+      } catch (err) {
+        showError("Network error communicating with the local ML server.");
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = "Analyze Leaf";
+      }
+    });
+
+    document.querySelectorAll(".sample-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        clearError();
+        const filename = btn.getAttribute("data-filename");
+        selectedFileName.textContent = "Sample: " + filename;
+        try {
+          const resp = await fetch("/predict-sample", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            showError(data.error || "Sample prediction failed.");
+          } else {
+            renderResult(data);
+          }
+        } catch (err) {
+          showError("Failed to run prediction on sample image.");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

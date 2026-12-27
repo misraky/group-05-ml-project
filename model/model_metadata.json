@@ -1,0 +1,94 @@
+{
+  "project_title": "Crop Leaf Disease Detector (Maize / Corn)",
+  "dataset": {
+    "name": "PlantVillage (Maize / Corn 4-Class Subset)",
+    "citation": "Hughes, D. P., & Salathe, M. (2015). arXiv:1511.08060",
+    "source_url": "https://github.com/spMohanty/PlantVillage-Dataset",
+    "total_images": 3852,
+    "train_images": 2618,
+    "val_images": 463,
+    "test_images": 771,
+    "class_counts": {
+      "Gray Leaf Spot": 513,
+      "Common Rust": 1192,
+      "Northern Leaf Blight": 985,
+      "Healthy": 1162
+    }
+  },
+  "selected_model": "MobileNetV2 (Transfer Learning)",
+  "model_file": "best_model.pth",
+  "class_names": [
+    "Gray Leaf Spot",
+    "Common Rust",
+    "Northern Leaf Blight",
+    "Healthy"
+  ],
+  "class_info": {
+    "Gray Leaf Spot": {
+      "scientific_name": "Cercospora zeae-maydis",
+      "severity": "Moderate to High",
+      "symptoms": "Rectangular, tan-to-gray lesions bounded by parallel leaf veins.",
+      "action": "Rotate crops with non-hosts, use resistant hybrids, and apply recommended foliar fungicides if lesions reach upper leaves before tasseling."
+    },
+    "Common Rust": {
+      "scientific_name": "Puccinia sorghi",
+      "severity": "Moderate",
+      "symptoms": "Small, elongated cinnamon-brown pustules scattered across both upper and lower leaf surfaces.",
+      "action": "Monitor early spread; plant rust-resistant maize varieties and consult local extension officers for targeted fungicide timing."
+    },
+    "Northern Leaf Blight": {
+      "scientific_name": "Exserohilum turcicum",
+      "severity": "High",
+      "symptoms": "Long, elliptical grayish-green to tan cigar-shaped lesions (2.5\u201315 cm) along the leaf blade.",
+      "action": "Prioritize resistant cultivars, plow under infected crop residue after harvest, and treat early outbreaks prior to silking."
+    },
+    "Healthy": {
+      "scientific_name": "No disease detected",
+      "severity": "None",
+      "symptoms": "Uniform vibrant green foliage free of necrotic spots, rust pustules, or blight lesions.",
+      "action": "Maintain routine scouting, balanced soil fertilization, and proper irrigation scheduling."
+    }
+  },
+  "comparison_table": [
+    {
+      "model": "MobileNetV2 (Transfer Learning)",
+      "accuracy": 0.9689,
+      "precision_macro": 0.9563,
+      "recall_macro": 0.9582,
+      "f1_macro": 0.9572,
+      "f1_weighted": 0.9689,
+      "inference_ms": 25.25,
+      "size_mb": 9.34
+    },
+    {
+      "model": "SVM - RBF Kernel (C=10.0)",
+      "accuracy": 0.965,
+      "precision_macro": 0.9559,
+      "recall_macro": 0.9463,
+      "f1_macro": 0.9506,
+      "f1_weighted": 0.9645,
+      "inference_ms": 0.67,
+      "size_mb": 6.66
+    },
+    {
+      "model": "Logistic Regression (C=1.0)",
+      "accuracy": 0.952,
+      "precision_macro": 0.9339,
+      "recall_macro": 0.9367,
+      "f1_macro": 0.9353,
+      "f1_weighted": 0.9523,
+      "inference_ms": 0.01,
+      "size_mb": 0.05
+    },
+    {
+      "model": "Compact Custom CNN (Scratch)",
+      "accuracy": 0.9481,
+      "precision_macro": 0.926,
+      "recall_macro": 0.9337,
+      "f1_macro": 0.9293,
+      "f1_weighted": 0.9487,
+      "inference_ms": 2.02,
+      "size_mb": 0.42
+    }
+  ]
+}

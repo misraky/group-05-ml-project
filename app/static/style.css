@@ -1,12 +1,14 @@
 :root {
-  --navy: #1b2a4a;
-  --teal: #0e8a8a;
-  --bg: #f4f7fa;
+  --forest: #14532d;
+  --forest-mid: #166534;
+  --green: #16a34a;
+  --green-hover: #15803d;
+  --green-bright: #22c55e;
+  --bg: #f3f8f4;
   --card: #ffffff;
   --text: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --green: #16a34a;
+  --muted: #5f6e64;
+  --border: #dce8df;
   --amber: #d97706;
   --red: #dc2626;
 }
@@ -30,10 +32,10 @@ body {
 }
 
 .topbar {
-  background: linear-gradient(135deg, var(--navy), #253b68);
+  background: linear-gradient(135deg, var(--forest), var(--forest-mid));
   color: #fff;
   padding: 22px 0;
-  border-bottom: 4px solid var(--teal);
+  border-bottom: 4px solid var(--green-bright);
   margin-bottom: 24px;
 }
 
@@ -51,8 +53,8 @@ body {
   font-weight: 600;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-  background: rgba(14, 138, 138, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(34, 197, 94, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   padding: 3px 10px;
   border-radius: 999px;
   margin-bottom: 8px;
@@ -65,13 +67,13 @@ body {
 
 .subtitle {
   margin: 4px 0 0;
-  color: #dbeafe;
+  color: #dcfce7;
   font-size: 14.5px;
 }
 
 .header-meta {
   font-size: 13px;
-  color: #e2e8f0;
+  color: #e2f5e9;
   text-align: right;
 }
 
@@ -96,19 +98,19 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 22px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 8px rgba(20, 83, 45, 0.06);
 }
 
 .card h2 {
   margin: 0 0 8px;
   font-size: 18px;
-  color: var(--navy);
+  color: var(--forest);
 }
 
 .card h3 {
   margin: 16px 0 8px;
   font-size: 14.5px;
-  color: var(--navy);
+  color: var(--forest);
 }
 
 .hint {
@@ -118,19 +120,19 @@ body {
 }
 
 .drop-zone {
-  border: 2px dashed #94a3b8;
+  border: 2px dashed #93b89f;
   border-radius: 10px;
   padding: 28px 16px;
   text-align: center;
-  background: #f8fafc;
+  background: #f7fbf8;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
 
 .drop-zone:hover,
 .drop-zone.dragover {
-  border-color: var(--teal);
-  background: #f0fdfa;
+  border-color: var(--green);
+  background: #ecfdf5;
 }
 
 .drop-icon {
@@ -147,7 +149,7 @@ body {
   background: none;
   border: none;
   padding: 0;
-  color: var(--teal);
+  color: var(--green-hover);
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
@@ -178,13 +180,13 @@ body {
 }
 
 .btn-primary {
-  background: var(--teal);
+  background: var(--green);
   color: #fff;
   flex: 1;
 }
 
 .btn-primary:hover {
-  background: #0b7373;
+  background: var(--green-hover);
 }
 
 .btn-primary:disabled {
@@ -193,8 +195,8 @@ body {
 }
 
 .btn-secondary {
-  background: #e2e8f0;
-  color: #334155;
+  background: #e5efe8;
+  color: #1e3a29;
 }
 
 .error-box {
@@ -225,7 +227,7 @@ body {
   align-items: center;
   gap: 4px;
   padding: 6px;
-  background: #f8fafc;
+  background: #f7fbf8;
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
@@ -235,7 +237,7 @@ body {
 }
 
 .sample-btn:hover {
-  border-color: var(--teal);
+  border-color: var(--green);
   transform: translateY(-1px);
 }
 
@@ -252,7 +254,7 @@ body {
   padding: 46px 20px;
   text-align: center;
   color: var(--muted);
-  background: #fafafa;
+  background: #f8fbf9;
 }
 
 .preview-row {
@@ -269,7 +271,7 @@ body {
   overflow: hidden;
   border: 1px solid var(--border);
   flex-shrink: 0;
-  background: #0f172a;
+  background: #0f291a;
 }
 
 .preview-box img {
@@ -314,7 +316,7 @@ body {
 .confidence-value {
   font-size: 26px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--forest);
   margin-bottom: 10px;
 }
 
@@ -351,15 +353,15 @@ body {
 }
 
 .prob-fill.fill-top {
-  background: var(--teal);
+  background: var(--green);
 }
 
 .advisory-box {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #f8fafc;
-  border-left: 4px solid var(--teal);
+  background: #f7fbf8;
+  border-left: 4px solid var(--green);
   font-size: 13.5px;
 }
 
@@ -388,13 +390,13 @@ th, td {
 }
 
 th {
-  background: #f8fafc;
-  color: var(--navy);
+  background: #f2f8f4;
+  color: var(--forest);
   font-weight: 700;
 }
 
 .selected-row {
-  background: #f0fdfa;
+  background: #ecfdf5;
 }
 
 .winner-tag {
@@ -404,7 +406,7 @@ th {
   font-size: 11px;
   font-weight: 700;
   border-radius: 999px;
-  background: var(--teal);
+  background: var(--green);
   color: #fff;
 }
 

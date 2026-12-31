@@ -19,6 +19,9 @@ SAMPLE_DIR = APP_DIR / "sample_leaves"
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
+LOW_CONFIDENCE_THRESHOLD = 0.75
+HIGH_ENTROPY_THRESHOLD = 0.45
+MIN_FOLIAGE_RATIO = 0.22
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE_BYTES
@@ -153,6 +156,38 @@ METADATA = ARTIFACTS["metadata"]
 CLASS_NAMES = ARTIFACTS["class_names"]
 
 
+def assess_prediction_warnings(rgb_img: Image.Image, probs: np.ndarray) -> dict:
+    """Flag low-confidence predictions or images lacking plant-like foliage colors (non-blocking)."""
+    hsv_arr = np.asarray(rgb_img.convert("HSV").resize((128, 128), Image.BILINEAR))
+    h_deg = hsv_arr[:, :, 0] * (360.0 / 255.0)
+    sat = hsv_arr[:, :, 1] / 255.0
+    val = hsv_arr[:, :, 2] / 255.0
+    # Cover healthy greens through yellow-green/tan/rust lesions while excluding neutral grays, whites, and blues/reds.
+    foliage_mask = (h_deg >= 18.0) & (h_deg <= 170.0) & (sat >= 0.12) & (val >= 0.10) & (val <= 0.96)
+    foliage_ratio = float(foliage_mask.mean())
+
+    confidence = float(probs.max())
+    norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(probs)))
+
+    warnings = []
+    if foliage_ratio < MIN_FOLIAGE_RATIO:
+        warnings.append(
+            f"Low foliage color detected ({foliage_ratio * 100.0:.1f}% plant-like pixels): "
+            "this image may not contain a maize leaf. Because the model always chooses among 4 maize classes, "
+            "please verify the input photo."
+        )
+    if confidence < LOW_CONFIDENCE_THRESHOLD or norm_entropy > HIGH_ENTROPY_THRESHOLD:
+        warnings.append(
+            f"Uncertain prediction ({confidence * 100.0:.1f}% confidence): probabilities are spread across classes, "
+            "which commonly happens with blurry, off-target, or non-leaf images."
+        )
+
+    return {
+        "warnings": warnings,
+        "foliage_ratio_pct": round(foliage_ratio * 100.0, 1),
+    }
+
+
 def run_inference(pil_image: Image.Image) -> dict:
     """Run genuine trained model inference on a validated PIL RGB image."""
     rgb_img = pil_image.convert("RGB")
@@ -171,6 +206,7 @@ def run_inference(pil_image: Image.Image) -> dict:
     pred_idx = int(probs.argmax())
     pred_class = CLASS_NAMES[pred_idx]
     confidence = float(probs[pred_idx])
+    guard = assess_prediction_warnings(rgb_img, probs)
 
     ranked_probs = sorted(
         [
@@ -194,6 +230,8 @@ def run_inference(pil_image: Image.Image) -> dict:
         "probabilities": ranked_probs,
         "class_info": class_info,
         "inference_ms": round(inference_ms, 2),
+        "warnings": guard["warnings"],
+        "foliage_ratio_pct": guard["foliage_ratio_pct"],
         "image_data_url": f"data:image/jpeg;base64,{b64_img}",
     }
 

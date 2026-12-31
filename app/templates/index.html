@@ -72,6 +72,7 @@
       </div>
 
       <div id="resultPanel" class="hidden">
+        <div id="warningBox" class="warning-box hidden" role="status"></div>
         <div class="preview-row">
           <div class="preview-box">
             <img id="previewImg" src="" alt="Uploaded leaf preview" />
@@ -164,6 +165,7 @@
     const uploadForm = document.getElementById("uploadForm");
     const selectedFileName = document.getElementById("selectedFileName");
     const errorBox = document.getElementById("errorBox");
+    const warningBox = document.getElementById("warningBox");
     const emptyState = document.getElementById("emptyState");
     const resultPanel = document.getElementById("resultPanel");
     const predictBtn = document.getElementById("predictBtn");
@@ -179,8 +181,29 @@
       errorBox.classList.add("hidden");
     }
 
+    function renderWarnings(warnings) {
+      warningBox.innerHTML = "";
+      if (!Array.isArray(warnings) || warnings.length === 0) {
+        warningBox.classList.add("hidden");
+        return;
+      }
+      const title = document.createElement("strong");
+      title.textContent = "Caution: Please verify this image";
+      warningBox.appendChild(title);
+
+      const list = document.createElement("ul");
+      warnings.forEach((msg) => {
+        const li = document.createElement("li");
+        li.textContent = msg;
+        list.appendChild(li);
+      });
+      warningBox.appendChild(list);
+      warningBox.classList.remove("hidden");
+    }
+
     function renderResult(data) {
       clearError();
+      renderWarnings(data.warnings);
       emptyState.classList.add("hidden");
       resultPanel.classList.remove("hidden");
 
@@ -248,6 +271,7 @@
       fileInput.value = "";
       selectedFileName.textContent = "No file selected";
       clearError();
+      renderWarnings([]);
       resultPanel.classList.add("hidden");
       emptyState.classList.remove("hidden");
     });

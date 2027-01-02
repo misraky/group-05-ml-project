@@ -101,3 +101,10 @@ group-05-ml-project/
 
 ### Re-running Experiments (Optional)
 The trained model (`model/best_model.pth`) and metadata (`model/model_metadata.json`) are already included in `model/`. If you want to re-run the entire training pipeline from scratch, open `notebooks/experiment.ipynb` in Jupyter or Google Colab and run all cells — it automatically fetches the 4-class PlantVillage Maize subset from GitHub via `git sparse-checkout`, trains all 4 models, generates plots, and exports `model/best_model.pth`.
+
+## 5. Dataset Integrity & Leak-Free Split Summary
+- Verified 3,852 RGB images (256×256, zero corrupted files) across 4 Maize classes.
+- Stratified 3-way split (`random_state=42`):
+  - Training (68%): 2,618 images
+  - Validation (12%): 463 images
+  - Held-Out Test (20%): 771 images
